@@ -49,7 +49,7 @@ export const getAvailableProgramsPaginatedRepo = async (params: ProgramFilterPar
     },
   });
 
-  const filter: any = { 
+  const filter: any = {
     status: PROGRAM_SAVED_STATUS.PUBLISHED,
     _id: { $nin: enrolledProgramIds },
    };

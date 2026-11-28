@@ -46,7 +46,7 @@ export interface IProgram {
 
    cancellation?: {
       reason: PROGRAM_CANCELLATION_REASON;
-      note?: string; 
+      note?: string;
       cancelledBy: Types.ObjectId;
       cancelledAt: Date;
    };
