@@ -51,10 +51,6 @@ export interface IProgram {
       cancelledAt: Date;
    };
 
-   enrolmentsFrozen?: boolean;
-   enrolmentsFrozenBy?: Types.ObjectId;
-   enrolmentsFrozenAt?: Date;
-
    /** Batch ID for bulk-uploaded programs */
    batchId?: string;
 

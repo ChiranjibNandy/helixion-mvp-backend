@@ -20,7 +20,6 @@ import {
    cancelProgramService,
    confirmEnrollmentsBulkService,
    cancelEnrollmentsBulkService,
-   freezeProgramEnrolmentsService,
 } from "../services/enrollmentManagement.service.js";
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import { MESSAGES } from "../constants/messages.js";
@@ -392,30 +391,6 @@ export const cancelEnrollmentsBulk = async (
       return res.status(HTTP_STATUS.OK).json({
          success: true,
          message: MESSAGES.ENROLLMENTS_CANCELLED_BULK,
-         data: result,
-      });
-   } catch (error) {
-      next(error);
-   }
-};
-
-export const freezeProgramEnrollments = async (
-   req: Request,
-   res: Response,
-   next: NextFunction
-) => {
-   try {
-      const providerId = req.userId as string;
-      if (!providerId) {
-         throw new AppError(MESSAGES.UNAUTHORIZED, HTTP_STATUS.UNAUTHORIZED);
-      }
-
-      const { id: programId } = req.params;
-      const result = await freezeProgramEnrolmentsService(String(programId), providerId);
-
-      return res.status(HTTP_STATUS.OK).json({
-         success: true,
-         message: MESSAGES.ENROLMENTS_FROZEN_SUCCESS,
          data: result,
       });
    } catch (error) {

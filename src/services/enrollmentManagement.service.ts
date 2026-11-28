@@ -34,15 +34,6 @@ const assertNotYetStarted = (program: { startDate?: Date | null }) => {
    }
 };
 
-// Once frozen, the roster is locked — no further confirm/cancel on individual
-// enrolments, and (checked separately in cancelProgramService) the program
-// itself can no longer be cancelled either.
-const assertNotFrozen = (program: { enrolmentsFrozen?: boolean }) => {
-   if (program.enrolmentsFrozen) {
-      throw new AppError(MESSAGES.ENROLMENTS_FROZEN, HTTP_STATUS.CONFLICT);
-   }
-};
-
 export const getProgramEnrollmentsForManagementService = async (programId: string, providerId: string) => {
    const program = await getProgramByIdRepo(programId, providerId);
    if (!program) throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
@@ -59,8 +50,6 @@ export const cancelEnrollmentService = async (
    const program = await getProgramByIdRepo(programId, providerId);
    if (!program) throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
    assertNotYetStarted(program);
-   assertNotFrozen(program);
-
 
    const existing = await getEnrollmentByIdForProgramRepo(enrollmentId, programId);
    const priorStage = existing?.currentStage as ENROLLMENT_STAGE | undefined;
@@ -114,7 +103,6 @@ export const cancelProgramService = async (
       throw new AppError(MESSAGES.PROGRAM_ALREADY_CANCELLED, HTTP_STATUS.CONFLICT);
    }
    assertNotYetStarted(program);
-   assertNotFrozen(program);
 
    let affected: Awaited<ReturnType<typeof cancelProgramEnrollmentsRepo>> = [];
    const session = await mongoose.startSession();
@@ -172,7 +160,6 @@ export const confirmEnrollmentsBulkService = async (
 ) => {
    const program = await getProgramByIdRepo(programId, providerId);
    if (!program) throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-   assertNotFrozen(program);
 
    const affected = await confirmEnrollmentsBulkByTpRepo(enrollmentIds, programId, providerId);
    if (affected.length === 0) {
@@ -214,7 +201,6 @@ export const cancelEnrollmentsBulkService = async (
    const program = await getProgramByIdRepo(programId, providerId);
    if (!program) throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
    assertNotYetStarted(program);
-   assertNotFrozen(program);
 
    const affected = await cancelEnrollmentsBulkByTpRepo(enrollmentIds, programId, providerId, reason, notes);
    if (affected.length === 0) {
@@ -258,26 +244,4 @@ export const cancelEnrollmentsBulkService = async (
    );
 
    return { cancelledCount: affected.length, requestedCount: enrollmentIds.length };
-};
-
-export const freezeProgramEnrolmentsService = async (programId: string, providerId: string) => {
-   const program = await getProgramByIdRepo(programId, providerId);
-   if (!program) throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
-   if (program.enrolmentsFrozen) {
-      throw new AppError(MESSAGES.ENROLMENTS_ALREADY_FROZEN, HTTP_STATUS.CONFLICT);
-   }
-   if (program.status === PROGRAM_SAVED_STATUS.CANCELLED) {
-      throw new AppError(MESSAGES.PROGRAM_ALREADY_CANCELLED, HTTP_STATUS.CONFLICT);
-   }
-
-   const updated = await updateProgramRepo(programId, providerId, {
-      enrolmentsFrozen: true,
-      enrolmentsFrozenBy: toObjectId(providerId),
-      enrolmentsFrozenAt: new Date(),
-   });
-
-   return {
-      enrolmentsFrozen: true,
-      enrolmentsFrozenAt: updated?.enrolmentsFrozenAt ?? null,
-   };
 };

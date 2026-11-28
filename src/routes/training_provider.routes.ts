@@ -30,7 +30,6 @@ import {
   cancelProgram,
   confirmEnrollmentsBulk,
   cancelEnrollmentsBulk,
-  freezeProgramEnrollments,
 } from "../controllers/training_provider.controller.js";
 import { ORG_ROLE } from "../constants/enum.js";
 import { authenticate, authorizeRole, requirePasswordChange } from "../middlewares/authorizeRole.middleware.js";
@@ -199,12 +198,6 @@ router.patch(
   "/programs/:id/enrollments/cancel-bulk",
   validate({ params: programIdParamSchema, body: cancelEnrollmentsBulkBodySchema }),
   cancelEnrollmentsBulk
-);
-
-router.patch(
-  "/programs/:id/freeze-enrollments",
-  validate({ params: programIdParamSchema }),
-  freezeProgramEnrollments
 );
 
 router.get(
