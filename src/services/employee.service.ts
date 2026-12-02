@@ -1,5 +1,5 @@
 import { getApprovalStatsRepo, getDashboardSummaryRepo, getListedProgramsRepo } from "../repositories/employee.repository.js";
-import { getEmployeeProgramsListRepo, getEmployeeProgramByIdRepo, getAvailableProgramsPaginatedRepo } from "../repositories/program.repository.js";
+import { getEmployeeProgramsListRepo, getEmployeeProgramByIdRepo } from "../repositories/program.repository.js";
 import { SubmitTourFormDto } from "../dtos/enrollment.dto.js";
 import {
    createEnrollmentRepo,
@@ -70,17 +70,7 @@ export const getEmployeeDashboardService = async (userId: string) => {
    return { summary, approvalStats, listedPrograms };
 };
 
-export const getAvailableProgramsService = async (params: {
-   page: number;
-   limit: number;
-   search?: string;
-   venue?: string;
-   fromDate?: string;
-   toDate?: string;
-   userId: string;
-}) => {
-   return await getAvailableProgramsPaginatedRepo(params);
-};
+
 
 export const getEmployeeProgramsListService = async (params: {
    page: number;
