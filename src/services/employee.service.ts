@@ -1,5 +1,5 @@
 import { getApprovalStatsRepo, getDashboardSummaryRepo, getListedProgramsRepo } from "../repositories/employee.repository.js";
-import { getEmployeeProgramsListRepo, getEmployeeProgramByIdRepo, getAvailableProgramsPaginatedRepo } from "../repositories/program.repository.js";
+import { getEmployeeProgramsListRepo, getEmployeeProgramByIdRepo } from "../repositories/program.repository.js";
 import { SubmitTourFormDto } from "../dtos/enrollment.dto.js";
 import {
    createEnrollmentRepo,
@@ -70,17 +70,7 @@ export const getEmployeeDashboardService = async (userId: string) => {
    return { summary, approvalStats, listedPrograms };
 };
 
-export const getAvailableProgramsService = async (params: {
-   page: number;
-   limit: number;
-   search?: string;
-   venue?: string;
-   fromDate?: string;
-   toDate?: string;
-   userId: string;
-}) => {
-   return await getAvailableProgramsPaginatedRepo(params);
-};
+
 
 export const getEmployeeProgramsListService = async (params: {
    page: number;
@@ -114,6 +104,13 @@ export const enrollInProgramService = async (
    const program = await getEmployeeProgramByIdRepo(programId);
    if (!program) {
       throw new AppError(MESSAGES.PROGRAM_NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+   }
+
+   if (program.isFreeze) {
+      throw new AppError(
+         MESSAGES.PROGRAM_ENROLLMENTS_FROZEN,
+         HTTP_STATUS.CONFLICT
+      );
    }
    let now = new Date()
    if (program.startDate < now) {
@@ -823,8 +820,8 @@ export const submitTourFormService = async (
 
          const template =
             travelType === TRAVEL_TYPE.COMPANY_ASSISTED
-               ? NOTIFICATION_TEMPLATES.TRAVEL_REQUEST_SUBMITTED(programTitle,employee.name)
-               : NOTIFICATION_TEMPLATES.SELF_TRAVEL_SELECTED(programTitle,employee.name);
+               ? NOTIFICATION_TEMPLATES.TRAVEL_REQUEST_SUBMITTED(programTitle, employee.name)
+               : NOTIFICATION_TEMPLATES.SELF_TRAVEL_SELECTED(programTitle, employee.name);
 
          await createNotifications(
             managerIds,
