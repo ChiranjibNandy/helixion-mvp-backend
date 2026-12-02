@@ -100,6 +100,13 @@ export const cancelProgramService = async (
    if (program.status === PROGRAM_SAVED_STATUS.CANCELLED) {
       throw new AppError(MESSAGES.PROGRAM_ALREADY_CANCELLED, HTTP_STATUS.CONFLICT);
    }
+   if (program.isFreeze) {
+      throw new AppError(
+         MESSAGES.PROGRAM_CANCELLATION_FROZEN,
+         HTTP_STATUS.CONFLICT
+      );
+   }
+
    assertNotYetStarted(program);
 
    let affected: Awaited<ReturnType<typeof cancelProgramEnrollmentsRepo>> = [];
